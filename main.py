@@ -281,9 +281,14 @@ Do not add markdown formatting or extra text."""
 
 @app.get("/")
 def serve_dashboard():
-    dashboard_path = os.path.join(BASE_DIR, "dashboard.html")
-    if os.path.exists(dashboard_path):
-        return FileResponse(dashboard_path)
+    for path in [
+        os.path.join(BASE_DIR, "dashboard.html"),
+        os.path.join(BASE_DIR, "index.html"),
+        "dashboard.html",
+        "/app/dashboard.html"
+    ]:
+        if os.path.exists(path):
+            return FileResponse(path)
     return {"message": "ClipAuto AI backend running."}
 
 @app.post("/create-short")
@@ -314,7 +319,6 @@ def startup_event():
         with open(TOKEN_FILE, "w", encoding="utf-8") as f:
             f.write(token_json)
 
-    # Render env se client_secrets.json banao (agar alag se diya ho)
     client_json = os.environ.get("YOUTUBE_CLIENT_SECRETS_JSON")
     if client_json and not os.path.exists(CLIENT_SECRETS):
         with open(CLIENT_SECRETS, "w", encoding="utf-8") as f:
